@@ -47,7 +47,10 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         ref: ${{ inputs.branch }}
-    - run: ./.github/generate-envs.py --output-format=gha --gha-output-file="$GITHUB_OUTPUT" --group="${{inputs.group}}"
+    - run: |
+        ./.github/generate-envs.py --output-format=json --group="${{inputs.group}}" \
+          | python3 -c 'import json, sys; envs = [e for e in json.load(sys.stdin) if not str(e.get("runs-on", "")).startswith("macos-")]; print("envs=" + json.dumps(envs))' \
+          >> "$GITHUB_OUTPUT"
       id: run_generate_script
     outputs:
       envs: ${{ steps.run_generate_script.outputs.envs }}
